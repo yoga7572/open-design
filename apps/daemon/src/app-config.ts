@@ -656,7 +656,9 @@ function applyTelemetryDefaults(prefs: AppConfigPrefs): AppConfigPrefs {
   if (prefs.telemetry === undefined) {
     return {
       ...prefs,
-      telemetry: { metrics: true, content: true },
+      // [omni-patches] privacy-first fork default: fresh installs start
+      // with both channels OFF; Settings → Privacy can opt in explicitly.
+      telemetry: { metrics: false, content: false },
     };
   }
   return prefs;

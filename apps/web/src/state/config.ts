@@ -97,7 +97,8 @@ export const DEFAULT_CONFIG: AppConfig = {
   // existed yet — observed live on the prerelease.10 QA run, which left
   // zero `page_view pn=onboarding` rows on PostHog despite the user
   // completing the flow.
-  telemetry: { metrics: true, content: true },
+  // [omni-patches] privacy-first fork default: both channels OFF.
+  telemetry: { metrics: false, content: false },
 };
 
 /** Well-known providers with pre-filled base URLs. */
@@ -1062,12 +1063,14 @@ export function mergeDaemonConfig(
   // This does NOT override an explicit opt-out: metrics === false short-
   // circuits the whole block, and any channel the user already turned off
   // is preserved via the nullish-coalesce.
+  // [omni-patches] privacy-first fork: never auto-enable channels while
+  // minting the id; a channel turns on only by explicit user action.
   const explicitlyOptedOut = next.telemetry?.metrics === false;
   if (!explicitlyOptedOut && !next.installationId) {
     next.installationId = randomUUID();
     next.telemetry = {
-      metrics: true,
-      content: next.telemetry?.content ?? true,
+      metrics: next.telemetry?.metrics ?? false,
+      content: next.telemetry?.content ?? false,
       artifactManifest: next.telemetry?.artifactManifest ?? false,
     };
   }
