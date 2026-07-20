@@ -1,0 +1,29 @@
+# Omni overlay for macOS/OrbStack.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.omni.yml up -d
+#
+# Adds on top of the base file:
+#   - our locally built image (source = omni-patches branch, telemetry-off defaults)
+#   - Linux codex/claude CLIs inside the image (Dockerfile.omni)
+#   - read-only credential mounts, seeded into tmpfs HOME by omni-entrypoint.sh
+#   - codex sandbox override: the container itself is the isolation boundary
+name: open-design
+
+services:
+  open-design:
+    image: ${OPEN_DESIGN_IMAGE:-open-design-omni:local}
+    environment:
+      HOME: /home/open-design
+      OD_CODEX_SANDBOX: danger-full-access
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ${HOME}/.codex:/host-codex:ro
+      - ${HOME}/.claude:/host-claude:ro
+      # Live file-level extension points: drop-in DESIGN.md / skills from the
+      # repo work without rebuilding the image.
+      - ../design-systems:/app/design-systems:ro
+      - ../skills:/app/skills:ro
+    tmpfs:
+      - /home/open-design:uid=1001,gid=1001
+    mem_limit: ${OPEN_DESIGN_MEM_LIMIT:-1g}
